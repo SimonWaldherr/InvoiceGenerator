@@ -1,3 +1,5 @@
+import { initDocumentGuide } from "./ui/document-guide.js";
+import { initReminder } from "./ui/reminder.js";
 import {
   collect,
   initDraftForm,
@@ -18,7 +20,6 @@ import { initTemplatesUI } from "./ui/templates-ui.js";
 import { initLocale } from "./ui/i18n.js";
 import { initSettings } from "./ui/settings.js";
 import { initValidation } from "./ui/validation-ui.js";
-import { initCompleteness } from "./ui/completeness.js";
 import { initDateHelpers } from "./ui/date-helpers.js";
 import { initDraftState } from "./ui/draft-state.js";
 import { initIbanField } from "./ui/iban-field.js";
@@ -28,6 +29,7 @@ initTheme();
 initLocale();
 initInvoiceExport();
 initDraftForm();
+initReminder();
 initValidation();
 initIbanField();
 initDateHelpers();
@@ -40,7 +42,7 @@ initTemplatesUI();
 initCompanyUI();
 initContacts();
 initMasterDataTransfer();
-initCompleteness();
+initDocumentGuide();
 initDraftState();
 
 // Keep the existing browser hooks for older integrations.

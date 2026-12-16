@@ -72,6 +72,9 @@ const snapshot = {
 test("normalizes draft fields without reusing their stored totals", () => {
   const invoice = normalizeInvoiceDraft(snapshot, "pdf");
   assert.deepEqual(invoice, {
+    documentType: "380",
+    precedingNumber: "",
+    precedingDate: "",
     profile: "EN16931",
     syntax: "CII",
     number: "RE-42",

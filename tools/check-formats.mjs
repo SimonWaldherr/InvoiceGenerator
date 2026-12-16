@@ -130,6 +130,37 @@ function localDrafts() {
     representative,
     variants: [
       ["en16931-cii", "EN16931 (CII)", representative],
+      ...["380", "381", "384"].flatMap((documentType) => {
+        const sample = {
+          ...xrechnung,
+          lines: [
+            { ...draft.lines[0], price: 100 },
+            { ...draft.lines[0], qty: -1, price: 10, cat: "S", rate: 19 },
+          ],
+          payment: documentType === "381" ? { type: "97" } : xrechnung.payment,
+          header: {
+            ...xrechnung.header,
+            documentType,
+            precedingNumber: "ORIG-1",
+            precedingDate: "2026-10-01",
+          },
+        };
+        return [
+          [documentType + "-cii", "EN16931 XRechnung (CII)", sample],
+          [
+            documentType + "-ubl",
+            documentType === "381"
+              ? "EN16931 XRechnung (UBL CreditNote)"
+              : "EN16931 XRechnung (UBL Invoice)",
+            { ...sample, header: { ...sample.header, syntax: "UBL" } },
+          ],
+          [
+            documentType + "-en",
+            "EN16931 (CII)",
+            { ...sample, header: { ...sample.header, profile: "EN16931" } },
+          ],
+        ];
+      }),
       ["xrechnung-cii", "EN16931 XRechnung (CII)", xrechnung],
       [
         "xrechnung-ubl",
@@ -445,6 +476,34 @@ async function main() {
   console.log(
     "veraPDF: PDF/A-3b für die Rechnung mit transparentem Logo bestätigt",
   );
+
+  for (const [name, , sample] of variants.filter(([id]) =>
+    id.endsWith("-en"),
+  )) {
+    const artifact = await createLocalInvoiceArtifact(
+      sample,
+      "pdf",
+      (invoice, xml) => buildLocalPDF(invoice, xml, assets),
+    );
+    const file = join(directory, name + ".pdf");
+    await writeFile(file, new Uint8Array(await artifact.arrayBuffer()));
+    const report = await runTool(directory, name + "-mustang.xml", java, [
+      ...javaOptions,
+      MUSTANG_JAR,
+      "--disable-file-logging",
+      "--action",
+      "validate",
+      "--source",
+      file,
+    ]);
+    const result = await runTool(directory, name + "-vera.json", veraPDF, [
+      ...veraArgs,
+      file,
+    ]);
+    if (!mustangConfirmed(report) || !pdfa3bResult(result)?.compliant)
+      throw new Error("Ungültiges ZUGFeRD-PDF: " + file);
+    console.log("Mustang und veraPDF: " + name + " bestätigt");
+  }
 
   const withoutMetadata = await PDFDocument.load(pdfBytes, {
     updateMetadata: false,

@@ -28,7 +28,7 @@ export const pdfLabels = {
     gross: "Bruttosumme",
     due: "Zahlbetrag",
     payment: "Zahlung",
-    paymentType: { 10: "Barzahlung", 30: "Überweisung", 58: "SEPA-Überweisung" },
+    paymentType: { 97: "Verrechnung", 10: "Barzahlung", 30: "Überweisung", 58: "SEPA-Überweisung" },
     account: "Kontoinhaber",
     dueDate: "Fällig am",
     remittance: "Verwendungszweck",
@@ -64,7 +64,7 @@ export const pdfLabels = {
     gross: "Gross total",
     due: "Amount due",
     payment: "Payment",
-    paymentType: { 10: "Cash", 30: "Credit transfer", 58: "SEPA credit transfer" },
+    paymentType: { 97: "Clearing", 10: "Cash", 30: "Credit transfer", 58: "SEPA credit transfer" },
     account: "Account holder",
     dueDate: "Due on",
     remittance: "Payment reference",
@@ -72,3 +72,17 @@ export const pdfLabels = {
     page: "Page",
   },
 };
+
+export function documentLabels(invoice, language) {
+  const en = language === "en";
+  const labels = { ...pdfLabels[language], original: en ? "Original invoice" : "Ursprungsrechnung" };
+  if (invoice.documentType === "384")
+    labels.invoice = en ? "Corrected invoice" : "Rechnungsberichtigung";
+  if (invoice.documentType === "381")
+    Object.assign(labels, en
+      ? { invoice: "Credit note", number: "Credit note number", date: "Issue date",
+          totals: "Credit totals", due: "Amount credited", payment: "Settlement" }
+      : { invoice: "Kaufm. Gutschrift", number: "Gutschriftsnummer", date: "Belegdatum",
+          totals: "Gutschrift", due: "Gutschriftbetrag", payment: "Ausgleich" });
+  return labels;
+}

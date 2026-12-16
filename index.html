@@ -44,8 +44,8 @@
 
   <div class="app-bar">
     <nav class="section-nav" aria-label="Rechnung bearbeiten" data-i18n-aria-label="sections">
-      <a href="#invoiceDetails" data-i18n="invoiceDetails">Rechnungsdaten</a>
-      <a href="#positionsHeading" data-i18n="lineItems">Rechnungspositionen</a>
+      <a href="#invoiceDetails" data-i18n="invoiceDetails">Belegdaten</a>
+      <a href="#positionsHeading" data-i18n="lineItems">Positionen</a>
       <a href="#invoiceHistory" data-i18n="history">Historie (lokal)</a>
     </nav>
     <div class="app-bar-summary">
@@ -70,12 +70,41 @@
       <span class="small toolbar-hint" data-i18n="required">Pflichtfelder mit * gekennzeichnet</span>
     </div>
 
+    <section class="card card-wide guide" data-invoice-fields aria-labelledby="guideTitle">
+      <h2 class="card-heading" id="guideTitle" data-i18n="guideTitle">Was möchten Sie erstellen?</h2>
+      <div class="guide-choice">
+        <label for="documentType" data-i18n="documentType">Belegart</label>
+        <select id="documentType" aria-describedby="typeHelp">
+          <option value="380" data-i18n="standardInvoice">Rechnung (380)</option>
+          <option value="381" data-i18n="creditNote">Kaufmännische Gutschrift (381)</option>
+          <option value="384" data-i18n="correction">Rechnungsberichtigung (384)</option>
+        </select>
+        <button id="openReminder" type="button" class="ghost" data-i18n="openReminder">Mahnung zur Rechnung</button>
+      </div>
+      <p class="small" id="typeHelp" aria-live="polite"></p>
+      <div class="guide-choice" id="originalFields" hidden>
+        <label for="precedingNumber" data-i18n="originalNumber">Ursprungsnummer*</label>
+        <input id="precedingNumber" maxlength="80"/>
+        <label for="precedingDate" data-i18n="originalDate">Ursprungsdatum*</label>
+        <input id="precedingDate" type="date"/>
+        <button type="button" class="ghost compact" id="useOriginal" data-i18n="useOriginal">Aktuelle Rechnung als Vorlage übernehmen</button>
+      </div>
+      <nav class="guide-choice">
+        <a href="#invoiceDetails" data-i18n="stepDetails">1 · Belegdaten</a>
+        <a href="#buyerHeading" data-i18n="stepParties">2 · Käufer</a>
+        <a href="#sellerHeading" data-i18n="stepSeller">3 · Verkäufer</a>
+        <a href="#paymentHeading" data-i18n="stepPayment">4 · Zahlung</a>
+        <a href="#positionsHeading" data-i18n="stepItems">5 · Positionen</a>
+        <a href="#invoiceExport" data-i18n="stepExport">6 · Prüfen und exportieren</a>
+      </nav>
+      <button id="guideNext" type="button" class="ghost compact"></button>
+    </section>
     <div class="form-columns">
       <div class="form-column">
 
         <!-- Header / Invoice meta -->
         <section class="card invoice-card" role="group" aria-labelledby="invoiceDetails" data-invoice-fields>
-          <h2 id="invoiceDetails" class="card-heading" tabindex="-1" data-i18n="invoiceDetails">Rechnungsdaten</h2>
+          <h2 id="invoiceDetails" class="card-heading" tabindex="-1" data-i18n="invoiceDetails">Belegdaten</h2>
           <div class="kv">
             <label for="profile" data-i18n="invoiceProfile">Rechnungsprofil</label>
             <select id="profile" aria-describedby="exportFormats">
@@ -83,7 +112,7 @@
               <option value="XRECHNUNG">XRechnung 3.0</option>
             </select>
             <p id="exportFormats" class="small field-help" data-i18n="exportFormats">Für ZUGFeRD-PDF EN 16931 wählen. Wenn der Empfänger eine XRechnung verlangt, XRechnung 3.0 wählen und als XML exportieren.</p>
-            <label for="invNumber" class="label-top" data-i18n="invoiceNumber">Rechnungsnummer*</label>
+            <label for="invNumber" class="label-top" data-i18n="invoiceNumber">Belegnummer*</label>
             <div class="field-stack">
               <input id="invNumber" placeholder="RE-2026-0001" aria-describedby="numberHelp" required/>
               <div class="field-actions">
@@ -92,7 +121,7 @@
               </div>
             </div>
             <p id="numberHelp" class="small field-help" data-i18n="numberHelp">„Nächste Nr.“ erhöht die eingegebene Nummer. Bei leerem Feld zählt sie ab der zuletzt gemerkten Nummer weiter.</p>
-            <label for="invDate" data-i18n="invoiceDate">Rechnungsdatum*</label>
+            <label for="invDate" data-i18n="invoiceDate">Belegdatum*</label>
             <input id="invDate" type="date" required/>
             <label for="currency" data-i18n="currency">Währung*</label>
             <select id="currency" required>
@@ -305,6 +334,7 @@
             <select id="payType" aria-describedby="paymentRequirements">
               <option value="58" data-i18n="sepa">SEPA-Überweisung (58)</option>
               <option value="30" data-i18n="bankTransfer">Überweisung (30)</option>
+              <option value="97" data-i18n="clearing">Verrechnung (97)</option>
               <option value="10" data-i18n="cash">Barzahlung (10)</option>
             </select>
             <label for="iban" class="label-top">IBAN</label>
@@ -353,7 +383,7 @@
     <!-- Items -->
     <section class="card card-wide" aria-labelledby="positionsHeading">
       <div class="card-header">
-        <h2 class="card-heading" id="positionsHeading" tabindex="-1" data-i18n="lineItems">Rechnungspositionen</h2>
+        <h2 class="card-heading" id="positionsHeading" tabindex="-1" data-i18n="lineItems">Positionen</h2>
         <button id="clearRows" class="red" type="button" data-i18n="clearLines">Alle löschen</button>
       </div>
       <div class="hint-list">
@@ -380,11 +410,15 @@
         <tbody role="rowgroup"></tbody>
       </table>
       <p id="noLines" class="empty-state" data-i18n="noLines" hidden>Noch keine Positionen.</p>
+      <p class="small" id="quantityHelp"></p>
       <div class="items-footer">
-        <button id="addRow" class="ghost add-line" type="button">
-          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <span data-i18n="addLine">Position hinzufügen</span>
-        </button>
+        <div class="field-actions">
+          <button id="addRow" class="ghost add-line" type="button">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span data-i18n="addLine">Position hinzufügen</span>
+          </button>
+          <button id="addDeduction" type="button" class="ghost" data-i18n="deduct">Abzug hinzufügen</button>
+        </div>
         <div class="totalbox" id="totalsBox">
           <strong class="totals-heading" data-i18n="draftTotals">Entwurfssummen</strong>
           <div class="total-row"><span data-i18n="netTotal">Zwischensumme netto</span><span class="total-amount"><span id="tNet">0,00</span> <span id="tCur"></span></span></div>
@@ -396,7 +430,9 @@
 
     <!-- Output / import-export -->
     <section id="invoiceExport" class="card card-wide" tabindex="-1" aria-labelledby="exportHeading">
-      <h2 id="exportHeading" class="card-heading" data-i18n="invoiceExport">Rechnung exportieren</h2>
+      <h2 id="exportHeading" class="card-heading" data-i18n="invoiceExport">Beleg exportieren</h2>
+      <p id="review"></p>
+      <p class="field-error" id="reviewProblem" hidden></p>
       <p id="exportProfileHelp" class="small">EN 16931 als CII-XML oder als ZUGFeRD-PDF.</p>
       <div class="actions export-actions">
         <button id="genPdf" type="button" aria-describedby="exportProfileHelp" data-i18n="generatePdf">ZUGFeRD-PDF erstellen</button>
@@ -530,6 +566,7 @@
         <option value="58" data-i18n="sepa">SEPA-Überweisung (58)</option>
         <option value="30" data-i18n="bankTransfer">Überweisung (30)</option>
         <option value="10" data-i18n="cash">Barzahlung (10)</option>
+        <option value="97" data-i18n="clearing">Verrechnung (97)</option>
       </select>
       <label for="settingsPaymentTerms" class="label-top" data-i18n="paymentTerms">Zahlungsbedingungen</label>
       <textarea id="settingsPaymentTerms" rows="2"></textarea>
@@ -543,6 +580,24 @@
       <button id="btnCloseSettings" type="button" class="ghost" data-i18n="closeDialog">Schließen</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="reminder" aria-labelledby="reminderHeading">
+  <form id="reminderForm">
+    <h2 class="card-heading" id="reminderHeading" data-i18n="reminderHeading">Mahnung prüfen</h2>
+    <p class="small" data-i18n="reminderHelp">Zahlungseingänge und Gutschriften prüfen und den Restbetrag anpassen. Separate Druckansicht ohne Gebühren oder Zinsen. Der Rechnungsentwurf bleibt unverändert.</p>
+    <div class="kv">
+      <label for="balance" data-i18n="balance">Offener Betrag</label>
+      <input type="number" step="0.01" min="0.01" id="balance" required/>
+      <label for="deadline" data-i18n="deadline">Neue Zahlungsfrist</label>
+      <input type="date" id="deadline" required/>
+    </div>
+    <div class="actions">
+      <button id="printLetter" type="submit" data-i18n="printLetter">Drucken / als PDF sichern</button>
+      <button id="closeReminder" type="button" class="ghost" data-i18n="closeReminder">Schließen</button>
+    </div>
+  </form>
+  <article id="letter"></article>
 </dialog>
 
 <!-- Template preview -->

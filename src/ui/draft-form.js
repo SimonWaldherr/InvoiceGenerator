@@ -1,3 +1,4 @@
+import { needsInvoiceReference } from "../invoice/draft.js";
 import { $, clamp, nextInvoiceNumber, today } from "../utils.js";
 import {
   initInvoiceFields,
@@ -94,6 +95,9 @@ export function collect() {
   const profile = $("#profile").value;
   const header = {
     profile,
+    documentType: readField("documentType"),
+    precedingNumber: readField("precedingNumber"),
+    precedingDate: readField("precedingDate"),
     syntax: profile === "XRECHNUNG" ? readField("syntax") || "CII" : "CII",
     businessProcess: readField("businessProcess"),
     number: readField("invNumber"),
@@ -124,6 +128,9 @@ export function populate(draft) {
   clearValidation();
 
   const { header = {}, seller, buyer, payment, meta } = draft;
+  restoreSelection("documentType", header?.documentType, "380");
+  writeField("precedingNumber", header?.precedingNumber);
+  writeField("precedingDate", header?.precedingDate);
   restoreSelection("profile", header?.profile, "EN16931");
   restoreSelection("syntax", header?.syntax, "CII");
   writeField("businessProcess", header?.businessProcess);
@@ -149,6 +156,20 @@ export function populate(draft) {
 
 export function validate(draft) {
   const errors = [];
+  if (needsInvoiceReference(draft.header)) {
+    if (
+      !draft.header.precedingNumber ||
+      draft.header.precedingNumber === draft.header.number
+    )
+      errors.push(
+        tr("Abweichende Ursprungsnummer", "Different original number"),
+      );
+    if (
+      !draft.header.precedingDate ||
+      draft.header.precedingDate > draft.header.date
+    )
+      errors.push(tr("Ursprungsdatum", "Original invoice date"));
+  }
   if (!draft.header.number)
     errors.push(tr("Rechnungsnummer", "Invoice number"));
   if (!draft.header.date) errors.push(tr("Rechnungsdatum", "Invoice date"));
@@ -162,7 +183,8 @@ export function validate(draft) {
   draft.lines.forEach((line, index) => {
     const position = tr("Pos. ", "Line ") + (index + 1) + " – ";
     if (!line.name) errors.push(position + tr("Produktname", "Item name"));
-    if (!(line.qty > 0)) errors.push(position + tr("Menge", "Quantity"));
+    if (!Number.isFinite(line.qty) || !line.qty)
+      errors.push(position + tr("Menge", "Quantity"));
     if (!(line.price >= 0)) errors.push(position + tr("Preis", "Price"));
     if (!Number.isFinite(line.rate))
       errors.push(position + tr("USt-Satz", "VAT rate"));

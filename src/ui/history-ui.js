@@ -177,14 +177,25 @@ function renderHistory(message) {
   visible.forEach((item) => {
     const { number, date, buyer, gross, currency } = historySummary(item);
     const row = body.insertRow();
-    [number, date, buyer, formatNumber(gross), currency].forEach(
-      (value, index) => {
-        const cell = row.insertCell();
-        cell.textContent = value ?? "";
-        cell.dataset.label = headings[index] ?? "";
-        if (index === 3) cell.className = "numeric";
-      },
-    );
+    const code = item.snapshot.header?.documentType;
+    const label =
+      code === "381"
+        ? tr("Gutschrift", "Credit note")
+        : code === "384"
+          ? tr("Berichtigung", "Correction")
+          : "";
+    [
+      label ? label + " · " + number : number,
+      date,
+      buyer,
+      formatNumber(gross),
+      currency,
+    ].forEach((value, index) => {
+      const cell = row.insertCell();
+      cell.textContent = value ?? "";
+      cell.dataset.label = headings[index] ?? "";
+      if (index === 3) cell.className = "numeric";
+    });
     const cell = row.insertCell();
     cell.className = "history-cell-actions";
     const actions = document.createElement("div");

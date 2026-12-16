@@ -1,5 +1,13 @@
 # InvoiceGenerator
 
+> **Hobbyprojekt – produktiver Einsatz auf eigene Verantwortung**
+>
+> Ich entwickle InvoiceGenerator in meiner Freizeit aus persönlichem Interesse an elektronischen Rechnungen.
+>
+> **So prüfe ich die Standardkonformität.** Der Editor prüft vor dem Export unter anderem die Pflichtangaben des gewählten Profils, Steuerkategorien und Beträge. Bei der Entwicklung teste ich Rechnungen, Gutschriften und Berichtigungen zusätzlich mit KoSIT, Mustang und veraPDF. Die [Prüfergebnisse](#wie-ich-die-standardkonformität-prüfe) zeigen, welche Beispiele die externen Prüfungen bestanden haben.
+>
+> **Der produktive Einsatz erfolgt auf eigene Verantwortung.** Ich gebe keine Garantie für die Erreichbarkeit der Website, die dauerhafte Pflege der Software oder die Richtigkeit, Vollständigkeit und Standardkonformität der erzeugten Dokumente. [Prüfe deine Belege vor dem Versand](#einsatz-im-produktivbetrieb) und sichere deine Daten regelmäßig außerhalb des Browsers.
+
 InvoiceGenerator erstellt XRechnungen und ZUGFeRD-Rechnungen direkt im Browser. Die statische Seite funktioniert auf GitHub Pages und als heruntergeladenes Offline-Paket. Die Anwendung überträgt keine Rechnungsdaten. Zum Öffnen vorhandener E-Rechnungen gibt es den [InvoiceInspector](https://github.com/SimonWaldherr/InvoiceInspector).
 
 ## Starten und bereitstellen
@@ -30,7 +38,18 @@ Die Leiste am oberen Rand zeigt die Summe und die Zahl der offenen Pflichtangabe
 
 Der Editor prüft Pflichtangaben, Datumswerte, IBAN, Beträge, Steuerkategorien und bekannte Länder- und Adresscodes. Die Formatkonformität der erzeugten Dateien wird bei der Entwicklung separat geprüft. Für XRechnung sind Käuferreferenz, Geschäftsprozesskennung, Verkäuferkontakt und elektronische Adressen beider Parteien mit Adressschema erforderlich.
 
-Unterstützt sind positive Rechnungen mit Positionsrabatten, die Steuerkategorien S, Z, E und AE sowie Überweisung und Barzahlung. Mengen und Preise erlauben bis zu vier Nachkommastellen. Steuern werden je Steuersatz aus der aufsummierten Bemessungsgrundlage berechnet. Das PDF verwendet ein festes Layout mit eingebetteten Schriften, optionalem PNG- oder JPEG-Logo und einstellbarer Akzentfarbe.
+### Belegart und Folgebelege
+
+Die Erfassung führt von der Belegart über Käufer, Verkäufer, Zahlung und Positionen bis zur Prüfung vor dem Export. Der Button unter den Schritten springt zum nächsten offenen Pflichtfeld.
+
+- **Rechnung (380)** – Für eine Rückgabe auf derselben Rechnung „Abzug hinzufügen“ wählen. Menge −1 und Einzelpreis 10,00 reduzieren den Nettobetrag um 10,00. Den Steuersatz der ursprünglichen Position verwenden.
+- **Kaufmännische Gutschrift (381)** – Die ursprüngliche Rechnung aus der Historie öffnen, die Belegart wechseln und „Aktuelle Rechnung als Vorlage übernehmen“ wählen. Eine neue Nummer vergeben. Für eine Teilgutschrift nur die gutzuschreibenden Positionen und Mengen behalten. Positive Mengen erhöhen den Gutschriftbetrag. Die Übernahme stellt auf Verrechnung (97) um und entfernt die bisherigen Bankdaten. Bei Erstattung per Überweisung das Empfängerkonto eintragen.
+- **Rechnungsberichtigung (384)** – Die vollständige korrigierte Rechnung unter neuer Nummer erfassen. Die Änderung in den Hinweisen beschreiben.
+- **Mahnung** – Eine vollständige Rechnung mit überschrittenem Fälligkeitsdatum laden. „Mahnung zur Rechnung“ öffnet eine separate Druckansicht. Bereits geleistete Zahlungen und Gutschriften selbst vom offenen Betrag abziehen und die vorgeschlagene Frist von 14 Tagen prüfen. Der Browser kann das Schreiben als PDF speichern. Es entsteht keine weitere E-Rechnung und es werden keine Gebühren oder Zinsen berechnet.
+
+Für 381 und 384 verlangt der Editor Nummer und Datum des Ursprungsbelegs. Er überträgt den Bezug in PDF und XML (BG-3). UBL verwendet für 381 ein eigenes CreditNote-Dokument. Selbstabrechnungen durch den Leistungsempfänger (389) werden nicht unterstützt. Die Unterscheidung der Belegarten beschreibt die [XRechnung-Spezifikation, Abschnitt 13.1](https://xeinkauf.de/app/uploads/2023/09/301-XRechnung-2023-09-22.pdf#page=94).
+
+Der Bruttobetrag des Belegs muss positiv bleiben. Einzelpreise dürfen nicht negativ sein. Unterstützt sind Positionsrabatte, die Steuerkategorien S, Z, E und AE sowie Überweisung, Verrechnung und Barzahlung. Mengen und Preise erlauben bis zu vier Nachkommastellen. Steuern werden je Steuersatz aus der aufsummierten Bemessungsgrundlage berechnet. Das PDF verwendet ein festes Layout mit eingebetteten Schriften, optionalem PNG- oder JPEG-Logo und einstellbarer Akzentfarbe.
 
 Entwürfe, Kontakte, Vorlagen und die Historie können lokal im Browser-Profil gespeichert werden. JSON-Entwürfe, JSON-Backups und CSV-Positionsdaten lassen sich als Dateien sichern. Der Editor prüft die Struktur importierter Dateien vor dem Einspielen. Bei bestehenden Daten ersetzt der Backup-Import die in der Sicherung enthaltenen Bereiche. Die Seite erlaubt Skripte aus der eigenen Auslieferung und sperrt Verbindungsanfragen aus dem Editor per Content Security Policy.
 
@@ -55,13 +74,15 @@ Unter **Sichern und importieren** gibt es getrennte JSON-Dateien für Firmenprof
 
 Teste InvoiceGenerator zuerst mit repräsentativen Rechnungsfällen aus deinem eigenen Prozess. Prüfe die erzeugten Dateien mit einem externen Validator und teste den Import im Zielsystem. Kontrolliere vor dem Versand insbesondere Pflichtangaben, Steuerbehandlung, Beträge und Empfängerreferenzen. Nummernvergabe, fachliche Freigabe, Versand und Archivierung bleiben Aufgaben des Rechnungsprozesses.
 
-Bei der Entwicklung wurden folgende Prüfungen durchgeführt:
+## Wie ich die Standardkonformität prüfe
 
-- **KoSIT** akzeptierte elf reguläre XML-Beispiele für EN 16931 und XRechnung in den unterstützten Syntaxen. Vier fehlerhafte Kontrollfälle mit falschem Zahlbetrag oder ungültiger Skontoangabe wurden wie erwartet abgelehnt.
-- **Mustang und veraPDF** bestätigten für eine ZUGFeRD-Beispielrechnung mit transparentem Logo das Profil EN 16931, den XML-Anhang und die PDF/A-3b-Konformität. Der eingebettete XML-Anhang stimmte bytegenau mit dem separaten XML-Export überein. veraPDF erkannte eine Kontrollkopie ohne XMP-Metadaten als ungültig.
-- **JavaScript- und Browser-Tests** deckten unter anderem Betragsberechnung, Eingabeprüfung und Entwurfsimport ab. Die Exporte wurden auch offline in Chromium, Firefox und WebKit getestet.
+Für die Formatprüfungen verwende ich denselben Exportcode wie im Browser. Die Tests umfassen auch negative Mengen, Positionsrabatte, mehrere Steuersätze, Steuerbefreiungen und Reverse Charge. Mit absichtlich fehlerhaften Dateien prüfe ich, ob die Validatoren die erwarteten Fehler erkennen.
 
-Die Formatprüfungen laufen in der Entwicklungsumgebung anhand von Beispieldateien. Für die Richtigkeit, Vollständigkeit oder Konformität einzelner erzeugter Rechnungen sowie deren Annahme durch ein Empfängersystem wird keine Gewähr übernommen.
+- **KoSIT** akzeptierte 20 reguläre XML-Beispiele für EN 16931 und XRechnung in den unterstützten Syntaxen. Vier fehlerhafte Kontrollfälle mit falschem Zahlbetrag oder ungültiger Skontoangabe wurden wie erwartet abgelehnt.
+- **Mustang und veraPDF** bestätigten für vier ZUGFeRD-Beispiele einschließlich Gutschrift und Berichtigung das Profil EN 16931, den XML-Anhang und die PDF/A-3b-Konformität. Bei der Beispielrechnung mit transparentem Logo stimmte der eingebettete XML-Anhang bytegenau mit dem separaten XML-Export überein. veraPDF erkannte eine Kontrollkopie ohne XMP-Metadaten als ungültig.
+- **Automatisierte Tests** prüfen unter anderem die Rundung bei negativen Mengen, die Steuerberechnung je Steuersatz und den Bezug zur Ursprungsrechnung in CII und UBL. **Browser-Tests** decken die Eingabeführung und die Druckansicht für Mahnungen ab. Die Exporte wurden auch offline in Chromium, Firefox und WebKit getestet.
+
+Die externen Validatoren laufen ausschließlich bei der Entwicklung mit Beispieldateien. Beim Export deines Belegs prüft der Browser die im Editor hinterlegten Regeln. Die [Anleitung zur Formatprüfung](#entwickeln-und-formate-prüfen) beschreibt, wie du die Tests selbst ausführen kannst.
 
 ## Entwickeln und Formate prüfen
 
@@ -71,7 +92,7 @@ Die Formatprüfungen laufen in der Entwicklungsumgebung anhand von Beispieldatei
 
 Der Browser-Build zielt auf ES2020. Der PDF-Export verwendet `pdf-lib` mit Fontkit 2 für eingebettete Schrift-Teilmengen. Beim Erstellen des statischen Pakets werden die [Drittanbieterhinweise](THIRD_PARTY_NOTICES.txt) mitgeliefert.
 
-`npm run test:formats` erzeugt Beispieldateien über denselben Exportcode wie der Browser. KoSIT prüft die drei XML-Varianten, Mustang das ZUGFeRD-PDF und dessen eingebettetes XML, und veraPDF prüft das PDF mit transparentem Logo auf PDF/A-3b. Kontrollfälle prüfen außerdem, ob KoSIT falsche Zahlbeträge und ungültige Skontoangaben ablehnt und ob veraPDF fehlende PDF/A-Metadaten erkennt. Die Werkzeuge laufen ausschließlich in der Entwicklungsumgebung. Die Dateien und Berichte landen in einem temporären Ordner.
+`npm run test:formats` erzeugt Beispieldateien über denselben Exportcode wie der Browser. KoSIT prüft die drei XML-Varianten, Mustang die ZUGFeRD-PDFs samt eingebettetem XML und veraPDF die PDFs auf PDF/A-3b. Kontrollfälle prüfen außerdem, ob KoSIT falsche Zahlbeträge und ungültige Skontoangaben ablehnt und ob veraPDF fehlende PDF/A-Metadaten erkennt. Die Werkzeuge laufen ausschließlich in der Entwicklungsumgebung. Die Dateien und Berichte landen in einem temporären Ordner.
 
 ```sh
 KOSIT_JAR=/pfad/validator-1.6.3-standalone.jar \

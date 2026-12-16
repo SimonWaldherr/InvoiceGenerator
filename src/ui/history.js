@@ -12,6 +12,7 @@ export function historySummary(entry) {
     currency: entry.currency ?? header?.currency,
     profile: header?.profile,
     syntax: header?.syntax,
+    documentType: header?.documentType || "380",
   };
 }
 
@@ -44,6 +45,7 @@ export function historyCsv(entries) {
       "Währung",
       "Profil",
       "Syntax",
+      "Belegart",
     ],
     [
       "Invoice number",
@@ -53,6 +55,7 @@ export function historyCsv(entries) {
       "Currency",
       "Profile",
       "Syntax",
+      "Document type",
     ],
   );
   const rows = entries.map((entry) => Object.values(historySummary(entry)));

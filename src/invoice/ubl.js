@@ -68,7 +68,7 @@ function party(party, seller) {
   </cac:Party>`;
 }
 
-function paymentMeans(payment) {
+function paymentMeans(payment, creditDueDate) {
   const account =
     payment.typeCode === "30" || payment.typeCode === "58"
       ? `<cac:PayeeFinancialAccount>
@@ -79,6 +79,7 @@ function paymentMeans(payment) {
       : "";
   return `<cac:PaymentMeans>
     ${basic("PaymentMeansCode", payment.typeCode)}
+    ${basic("PaymentDueDate", creditDueDate)}
     ${basic("PaymentID", payment.remittance)}
     ${account}
   </cac:PaymentMeans>`;
@@ -90,6 +91,9 @@ function taxCategory(cat, rate) {
 
 export function buildLocalUBL(invoice) {
   const { seller, buyer, payment, lines, taxes, totals } = invoice;
+  const credit = invoice.documentType === "381";
+  const root = credit ? "CreditNote" : "Invoice";
+  const quantity = credit ? "CreditedQuantity" : "InvoicedQuantity";
   const currency = escapeXml(invoice.currency);
   const monetary = (name, value) =>
     `<cbc:${name} currencyID="${currency}">${escapeXml(value)}</cbc:${name}>`;
@@ -107,9 +111,9 @@ export function buildLocalUBL(invoice) {
     </cac:TaxSubtotal>`,
   );
   const positions = lines.map(
-    (line) => `<cac:InvoiceLine>
+    (line) => `<cac:${root}Line>
     ${basic("ID", line.pos)}
-    <cbc:InvoicedQuantity unitCode="${escapeXml(line.unit)}">${line.qty.toFixed(4)}</cbc:InvoicedQuantity>
+    <cbc:${quantity} unitCode="${escapeXml(line.unit)}">${line.qty.toFixed(4)}</cbc:${quantity}>
     ${amount("LineExtensionAmount", line.lineNet)}
     <cac:Item>
       ${basic("Description", line.desc)}
@@ -131,27 +135,31 @@ export function buildLocalUBL(invoice) {
           : ""
       }
     </cac:Price>
-  </cac:InvoiceLine>`,
+  </cac:${root}Line>`,
   );
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+<${root} xmlns="urn:oasis:names:specification:ubl:schema:xsd:${root}-2"
   xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
   xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
   ${basic("CustomizationID", customizationId)}
   ${basic("ProfileID", invoice.businessProcess)}
   ${basic("ID", invoice.number)}
   ${basic("IssueDate", invoice.date)}
-  ${basic("DueDate", invoice.dueDate)}
-  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
+  ${credit ? "" : basic("DueDate", invoice.dueDate)}
+  ${basic(root + "TypeCode", invoice.documentType ?? "380")}
   ${basic("Note", invoice.notes)}
   ${basic("DocumentCurrencyCode", invoice.currency)}
   ${basic("BuyerReference", invoice.buyerRef)}
   ${invoice.orderRef ? `<cac:OrderReference>${basic("ID", invoice.orderRef)}</cac:OrderReference>` : ""}
+  ${invoice.precedingNumber ? `<cac:BillingReference><cac:InvoiceDocumentReference>
+    ${basic("ID", invoice.precedingNumber)}
+    ${basic("IssueDate", invoice.precedingDate)}
+  </cac:InvoiceDocumentReference></cac:BillingReference>` : ""}
   <cac:AccountingSupplierParty>${party(seller, true)}</cac:AccountingSupplierParty>
   <cac:AccountingCustomerParty>${party(buyer, false)}</cac:AccountingCustomerParty>
   <cac:Delivery>${basic("ActualDeliveryDate", invoice.supplyDate)}</cac:Delivery>
-  ${paymentMeans(payment)}
+  ${paymentMeans(payment, credit ? invoice.dueDate : "")}
   ${payment.terms ? `<cac:PaymentTerms>${basic("Note", payment.terms)}</cac:PaymentTerms>` : ""}
   <cac:TaxTotal>
     ${amount("TaxAmount", totals.tax)}
@@ -164,6 +172,6 @@ export function buildLocalUBL(invoice) {
     ${amount("PayableAmount", totals.due)}
   </cac:LegalMonetaryTotal>
   ${positions.join("\n  ")}
-</Invoice>
+</${root}>
 `;
 }

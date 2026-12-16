@@ -9,6 +9,7 @@ const namespaces = {
   "xmlns:rsm": "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100",
   "xmlns:ram":
     "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100",
+  "xmlns:qdt": "urn:un:unece:uncefact:data:standard:QualifiedDataType:100",
   "xmlns:udt": "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100",
 };
 const xmlEntities = {
@@ -186,6 +187,17 @@ function headerSettlement(invoice) {
       ram("GrandTotalAmount", decimal(totals.gross)),
       ram("DuePayableAmount", decimal(totals.due)),
     ]),
+    invoice.precedingNumber &&
+      ram("InvoiceReferencedDocument", [
+        ram("IssuerAssignedID", invoice.precedingNumber),
+        ram("FormattedIssueDateTime", [
+          element(
+            "qdt:DateTimeString",
+            invoice.precedingDate.replace(/-/g, ""),
+            { format: "102" },
+          ),
+        ]),
+      ]),
   ]);
 }
 
@@ -216,7 +228,7 @@ export function buildLocalCII(invoice) {
       ]),
       element("rsm:ExchangedDocument", [
         ram("ID", invoice.number),
-        ram("TypeCode", "380"),
+        ram("TypeCode", invoice.documentType ?? "380"),
         dateTime("IssueDateTime", invoice.date),
         invoice.notes && ram("IncludedNote", [ram("Content", invoice.notes)]),
       ]),

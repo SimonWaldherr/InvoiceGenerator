@@ -1,5 +1,5 @@
 import { invoiceAmounts } from "./amounts.js";
-import { normalizeInvoiceDraft } from "./draft.js";
+import { needsInvoiceReference, normalizeInvoiceDraft } from "./draft.js";
 import { endpointSchemes, isCountryCode, isVatCountryCode } from "./codes.js";
 import { tr } from "../ui/i18n.js";
 
@@ -173,6 +173,36 @@ function verifyXMLText(value) {
   }
 }
 
+function verifyDocumentTypeAndReference(invoice) {
+  if (!["380", "381", "384"].includes(invoice.documentType))
+    throw new Error(tr("Unbekannte Belegart.", "Unknown document type."));
+  if (needsInvoiceReference(invoice)) {
+    if (
+      !invoice.precedingNumber ||
+      invoice.precedingNumber === invoice.number ||
+      invoice.precedingNumber.length > 80
+    )
+      throw new Error(
+        tr(
+          "Bitte eine abweichende Ursprungsnummer angeben (maximal 80 Zeichen).",
+          "Enter a different original invoice number (up to 80 characters).",
+        ),
+      );
+    verifyDate(
+      invoice.precedingDate,
+      tr("Ursprungsdatum", "Original invoice date"),
+      true,
+    );
+    if (invoice.precedingDate > invoice.date)
+      throw new Error(
+        tr(
+          "Das Ursprungsdatum liegt nach dem Belegdatum.",
+          "The original invoice date is after the document date.",
+        ),
+      );
+  }
+}
+
 export function prepareLocalInvoice(snapshot, kind) {
   const invoice = normalizeInvoiceDraft(snapshot, kind);
   const { seller, buyer, payment } = invoice;
@@ -184,6 +214,7 @@ export function prepareLocalInvoice(snapshot, kind) {
       ),
     );
   verifyDate(invoice.date, tr("Rechnungsdatum", "Invoice date"), true);
+  verifyDocumentTypeAndReference(invoice);
   verifyDate(invoice.supplyDate, tr("Leistungsdatum", "Supply date"), true);
   verifyDate(invoice.dueDate, tr("Fälligkeitsdatum", "Due date"));
   if (invoice.dueDate && invoice.dueDate < invoice.date)
@@ -240,7 +271,7 @@ export function prepareLocalInvoice(snapshot, kind) {
         "Enter a due date or payment terms.",
       ),
     );
-  if (payment.typeCode !== "10" && !validIBAN(payment.iban))
+  if (["30", "58"].includes(payment.typeCode) && !validIBAN(payment.iban))
     throw new Error(
       tr(
         "Für eine Überweisung ist eine gültige IBAN erforderlich.",
@@ -255,7 +286,7 @@ export function prepareLocalInvoice(snapshot, kind) {
       ),
     );
   if (
-    payment.typeCode !== "10" &&
+    ["30", "58"].includes(payment.typeCode) &&
     payment.bic &&
     !/^[A-Z]{6}[A-Z0-9]{2}(?:[A-Z0-9]{3})?$/.test(payment.bic)
   ) {
@@ -279,8 +310,8 @@ export function prepareLocalInvoice(snapshot, kind) {
     const prefix = tr(`Position ${line.pos}: `, `Line ${line.pos}: `);
     if (
       !line.name ||
-      line.qty <= 0 ||
-      line.qty > 1e6 ||
+      line.qty === 0 ||
+      Math.abs(line.qty) > 1e6 ||
       line.price < 0 ||
       line.price > 1e9
     ) {

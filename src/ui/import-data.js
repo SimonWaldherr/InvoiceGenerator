@@ -137,6 +137,8 @@ export function copyDraftForNewInvoice(draft) {
     ...draft,
     header: {
       ...draft.header,
+      precedingNumber: "",
+      precedingDate: "",
       number: "",
       date: "",
       dueDate: "",

@@ -11,7 +11,7 @@ function labelText(field) {
   return text.replace(/\s*\*\s*$/, "").trim();
 }
 
-function describeField(field) {
+export function describeField(field) {
   const row = field.closest("#items tbody tr");
   if (row) {
     const position = Array.from(row.parentElement.rows).indexOf(row) + 1;

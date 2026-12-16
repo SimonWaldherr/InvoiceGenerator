@@ -1,5 +1,5 @@
 import { AFRelationship, PDFHexString, PDFName, PDFString } from "pdf-lib";
-import { pdfLabels } from "./labels.js";
+import { documentLabels } from "./labels.js";
 
 const attachmentName = "factur-x.xml";
 const facturXNamespace = "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#";
@@ -93,7 +93,7 @@ export async function addArchivalMetadata(pdf, invoice, xml, icc, locale, conten
     PDFName.of("OutputIntents"),
     pdf.context.obj([pdf.context.register(intent)]),
   );
-  const title = `${pdfLabels[contentLanguage].invoice} ${invoice.number}`;
+  const title = `${documentLabels(invoice, contentLanguage).invoice} ${invoice.number}`;
   const metadata = pdf.context.stream(
     new TextEncoder().encode(xmpMetadata(title, now)),
     {

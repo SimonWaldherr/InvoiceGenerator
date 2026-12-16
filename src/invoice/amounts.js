@@ -10,7 +10,12 @@ function scaledDecimal(value, places) {
   return BigInt(whole + fraction.padEnd(places, "0"));
 }
 
-const roundToInteger = (value, scale) => (value + scale / 2n) / scale;
+// BigInt division truncates toward zero. Round half cents away from zero
+// so an item and its reversal always cancel each other.
+function roundToInteger(value, scale) {
+  const half = scale / 2n;
+  return (value < 0n ? value - half : value + half) / scale;
+}
 
 function unitPrice(units) {
   const scale = 100000000n;
@@ -24,17 +29,17 @@ export function invoiceAmounts(inputLines) {
   let tax = 0n;
   let complete = true;
   const lines = inputLines.map((line) => {
-    const qty = scaledDecimal(line.qty, 4);
+    const qty = Number.isFinite(line.qty) ? scaledDecimal(Math.abs(line.qty), 4) : null;
     const price = scaledDecimal(line.price, 4);
     const discount = scaledDecimal(line.disc, 2);
     const rate = scaledDecimal(line.rate, 2);
-    if (qty === null || price === null || discount === null || discount > 10000n || rate === null) {
+    if (!qty || price === null || discount === null || discount > 10000n || rate === null) {
       complete = false;
       return { ...line, lineNet: null, lineTax: null, lineGross: null };
     }
 
     const netUnit = price * (10000n - discount);
-    const lineNet = roundToInteger(qty * netUnit, 10000000000n);
+    const lineNet = roundToInteger((line.qty < 0 ? -qty : qty) * netUnit, 10000000000n);
     const key = `${line.cat}|${rate}`;
     const group = groups.get(key) || { cat: line.cat, rate: line.rate, base: 0n, tax: 0n };
     group.base += lineNet;

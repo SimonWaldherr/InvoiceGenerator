@@ -177,7 +177,7 @@ function readText(raw = "", reversible) {
 
 function decimal(raw, min, max, places) {
   const value = raw?.trim();
-  if (!/^\d*(?:[,.]\d+)?$/.test(value) || !value) return NaN;
+  if (!/^-?\d*(?:[,.]\d+)?$/.test(value) || !value) return NaN;
   const fraction = value.split(/[,.]/)[1];
   const number = Number(value.replace(",", "."));
   return (fraction?.length ?? 0) <= places && number >= min && number <= max
@@ -232,11 +232,11 @@ function parseLine(fields, cells, record, index, reversible) {
     );
   }
 
-  const qty = decimal(values.qty, 0.0001, 1e6, 4);
+  const qty = decimal(values.qty, -1e6, 1e6, 4);
   const price = decimal(values.price, 0, 1e9, 4);
   const rate = decimal(values.rate, 0, 100, 2);
   const disc = values.disc?.trim() ? decimal(values.disc, 0, 100, 2) : 0;
-  if (![qty, price, rate, disc].every(Number.isFinite)) {
+  if (!qty || ![qty, price, rate, disc].every(Number.isFinite)) {
     throw csvError(
       record,
       "Menge, Einzelpreis, USt-Satz oder Rabatt enthält eine ungültige Zahl.",

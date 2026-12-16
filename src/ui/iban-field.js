@@ -13,7 +13,7 @@ export function formatIban(value) {
 /** Describes what is wrong with an entered IBAN, or returns "" if it is fine. */
 export function ibanProblem(value, paymentType) {
   const iban = ibanClean(value);
-  if (!iban || paymentType === "10" || validIBAN(iban)) return "";
+  if (!iban || ["10", "97"].includes(paymentType) || validIBAN(iban)) return "";
   return tr(
     "Die IBAN ist ungültig. Bitte Ziffern und Prüfsumme kontrollieren.",
     "This IBAN is not valid. Check the digits and the checksum.",

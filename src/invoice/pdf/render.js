@@ -1,7 +1,7 @@
 import { pdfFontEngine } from "./font-engine.js";
 import { PDFDocument, PDFName, rgb } from "pdf-lib";
 import { addArchivalMetadata } from "./metadata.js";
-import { pdfLabels } from "./labels.js";
+import { documentLabels } from "./labels.js";
 
 const pageWidth = 595.28;
 const pageHeight = 841.89;
@@ -56,7 +56,7 @@ export async function buildLocalPDF(
   ]);
   const { accentColor, logoDataURL, language } = invoice.appearance ?? {};
   const contentLanguage = language === "en" ? "en" : "de";
-  const labels = pdfLabels[contentLanguage];
+  const labels = documentLabels(invoice, contentLanguage);
   pdf.setLanguage(contentLanguage);
   const accent = /^#[0-9a-f]{6}$/i.test(accentColor)
     ? rgb(
@@ -286,6 +286,8 @@ export async function buildLocalPDF(
     });
   }
   paragraph(`${labels.number}  ${invoice.number}`);
+  if (invoice.precedingNumber)
+    paragraph(`${labels.original}  ${invoice.precedingNumber} · ${dateLabel(invoice.precedingDate)}`);
   const invoiceDatesAndReferences = [
     [
       `${labels.date}  ${dateLabel(invoice.date)}`,

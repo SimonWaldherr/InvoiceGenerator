@@ -100,7 +100,7 @@ function appendRow(body, pref) {
     cell("name", '<input class="name" autocomplete="off" required/>'),
     cell(
       "qty",
-      '<input class="qty" type="number" inputmode="decimal" step="0.0001" min="0.0001" required/>',
+      '<input class="qty" type="number" inputmode="decimal" step="0.0001" min="-1000000" max="1000000" required/>',
     ),
     cell("unit", '<input class="unit" autocomplete="off"/>'),
     cell(
@@ -235,6 +235,8 @@ export function renderLineTotals() {
     row.querySelector(".lnet").textContent = formatNumber(line.lineNet);
     row.querySelector(".ltax").textContent = formatNumber(line.lineTax);
     row.querySelector(".lgross").textContent = formatNumber(line.lineGross);
+    row.querySelector(".qty").setCustomValidity(line.qty === 0
+      ? tr("Die Menge darf nicht null sein.", "Quantity must be non-zero.") : "");
     const reason = row.querySelector(".vatexemption");
     if (reason) {
       // Only exempt and reverse-charge lines need a reason, so hide it otherwise.
@@ -312,11 +314,14 @@ export function initLineItems(onChange) {
     return false;
   }
 
-  addButton.onclick = () => {
+  function addLine(qty) {
     if (!canAddLine()) return;
-    appendRow(body).querySelector(".name").focus();
+    appendRow(body, { qty }).querySelector(".name").focus();
     onChange();
-  };
+  }
+
+  addButton.onclick = () => addLine(1);
+  $("#addDeduction").onclick = () => addLine(-1);
   $("#clearRows").onclick = () => {
     if (
       Array.from(body.rows).some((row) =>

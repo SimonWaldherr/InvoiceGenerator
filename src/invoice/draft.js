@@ -2,7 +2,7 @@ import { tr } from "../ui/i18n.js";
 
 const profiles = ["EN16931", "XRECHNUNG"];
 const vatCategories = ["S", "Z", "E", "AE"];
-const paymentTypes = ["10", "30", "58"];
+const paymentTypes = ["10", "30", "58", "97"];
 const layouts = ["classic", "modern", "minimal", "corporate"];
 export const maxLogoBytes = 192 * 1024;
 const maxLogoEdge = 4096;
@@ -112,6 +112,12 @@ export function supportedLogo(logo) {
   }
 }
 
+// A regular invoice may reference another invoice. A follow-up must do so.
+export function needsInvoiceReference(header) {
+  return (header.documentType || "380") !== "380" ||
+    Boolean(header.precedingNumber || header.precedingDate);
+}
+
 export function normalizeInvoiceDraft(snapshot, kind) {
   if (kind !== "pdf" && kind !== "xml") {
     throw new Error(tr("Bitte ein verfügbares Exportformat wählen.", "Choose an available export format."));
@@ -146,13 +152,16 @@ export function normalizeInvoiceDraft(snapshot, kind) {
   const typeCode = text(payment.type) || "58";
   if (!paymentTypes.includes(typeCode)) {
     throw new Error(tr(
-      "Bitte SEPA-Überweisung, Überweisung oder Barzahlung als Zahlungsart wählen.",
-      "Choose SEPA transfer, bank transfer or cash as the payment method.",
+      "Bitte SEPA-Überweisung, Überweisung, Verrechnung oder Barzahlung als Zahlungsart wählen.",
+      "Choose SEPA transfer, bank transfer, clearing or cash as the payment method.",
     ));
   }
   const invoice = {
     profile,
     syntax,
+    documentType: text(header.documentType) || "380",
+    precedingNumber: text(header.precedingNumber),
+    precedingDate: text(header.precedingDate),
     number: text(header.number),
     date: text(header.date),
     dueDate: text(header.dueDate),

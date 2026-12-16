@@ -23,7 +23,11 @@ export function companyPayment(company, currency, overrides = {}) {
   const saved = company?.payment;
   const type = overrides.type || saved?.type;
   return {
-    type: ["10", "30"].includes(type) ? type : currency === "EUR" ? "58" : "30",
+    type: ["10", "30", "97"].includes(type)
+      ? type
+      : currency === "EUR"
+        ? "58"
+        : "30",
     iban: saved?.iban ?? "",
     bic: saved?.bic ?? "",
     holder: saved?.holder ?? "",
